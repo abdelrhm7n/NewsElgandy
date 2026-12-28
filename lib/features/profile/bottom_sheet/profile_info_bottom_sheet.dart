@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/datasource/local_data/preferences_manger.dart';
+import 'package:newelgandy/core/datasource/local_data/user_repository.dart';
+import 'package:newelgandy/core/user_model.dart';
 import 'package:newelgandy/core/widgets/custom_text_form_field.dart';
 
 class ProfileInfoBottomSheet extends StatefulWidget {
@@ -22,14 +24,17 @@ class _ProfileInfoBottomSheetState extends State<ProfileInfoBottomSheet> {
   }
 
   void loadUserData() {
-    userNameController.text = PreferencesManger().getString('user_name') ?? '';
-    emailController.text = PreferencesManger().getString('user_email') ?? '';
+    final UserModel? user = UserRepository().getUser();
+    userNameController.text = user?.name ?? '';
+    emailController.text = user?.email ?? '';
   }
 
   void saveUserData() async {
     if (_key.currentState?.validate() ?? false) {
-      await PreferencesManger().setString('user_name', userNameController.text);
-      await PreferencesManger().setString('user_email', emailController.text);
+      UserRepository().updateUser(
+        name: userNameController.text,
+        email: emailController.text,
+      );
       Navigator.pop(context);
     }
   }
@@ -79,7 +84,7 @@ class _ProfileInfoBottomSheetState extends State<ProfileInfoBottomSheet> {
                 title: 'User Name',
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please Enter Your Password';
+                    return 'Please Enter Your User Name';
                   }
                 },
               ),

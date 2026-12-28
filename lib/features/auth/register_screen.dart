@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/datasource/local_data/preferences_manger.dart';
+import 'package:newelgandy/core/datasource/local_data/user_repository.dart';
 import 'package:newelgandy/features/navigation/navigation_screen.dart';
 
 import '../../core/widgets/custom_text_form_field.dart';
@@ -26,26 +27,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
       isLoading = true;
       errorMassage = null;
     });
-    final saveEmail = PreferencesManger().getString('user_email');
-    if (saveEmail != null && saveEmail == emailController.text.trim()) {
+    final String? error = await UserRepository().signUp(
+      userNameController.text,
+      emailController.text,
+      passwordController.text,
+    );
+    if (error != null) {
       setState(() {
-        errorMassage = 'User Already Register';
+        errorMassage = error;
         isLoading = false;
       });
-    } else {
-      await PreferencesManger().setString('user_email', emailController.text);
-      await PreferencesManger().setString('user_name', userNameController.text);
-      await PreferencesManger().setString(
-        'user_password',
-        passwordController.text,
-      );
-      await PreferencesManger().setBool('is_logged_in', true);
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => NavigationScreen()),
-      );
+      return;
     }
+    await PreferencesManger().setBool('is_logged_in', true);
+    setState(() {
+      isLoading = false;
+    });
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => NavigationScreen()),
+    );
   }
 
   @override

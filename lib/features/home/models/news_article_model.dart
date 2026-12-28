@@ -4,7 +4,7 @@ class NewsArticleModel {
   String? description;
   String? url;
   String? urlToImage;
-  String? publishedAt;
+  DateTime publishedAt;
   String? content;
 
   NewsArticleModel({
@@ -13,7 +13,7 @@ class NewsArticleModel {
     this.description,
     this.url,
     this.urlToImage,
-    this.publishedAt,
+   required this.publishedAt,
     this.content,
   });
 
@@ -24,7 +24,7 @@ class NewsArticleModel {
       description: json['description'] ,
       url: json['url'],
       urlToImage: json['urlToImage'] ,
-      publishedAt: json['publishedAt'] ,
+      publishedAt: json['publishedAt'] != null ? DateTime.parse(json['publishedAt']) : DateTime.now(),
       content: json['content'] ,
     );
   }
@@ -42,8 +42,7 @@ class NewsArticleModel {
   }
 
   String formatDataTime() {
-    if (publishedAt == null) return '';
-    final diff = DateTime.now().difference(DateTime.parse(publishedAt!));
+    final diff = DateTime.now().difference(publishedAt);
 
     if (diff.inMinutes < 60) {
       return '${diff.inMinutes}m ago';

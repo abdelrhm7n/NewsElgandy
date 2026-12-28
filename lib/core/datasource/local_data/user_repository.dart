@@ -1,0 +1,80 @@
+import 'package:hive_ce_flutter/adapters.dart';
+import 'package:newelgandy/core/constants/constants.dart';
+import 'package:newelgandy/core/user_model.dart';
+
+class UserRepository {
+  UserRepository._internal();
+
+  static final UserRepository _instance = UserRepository._internal();
+
+  factory UserRepository() => _instance;
+
+  Box<UserModel>? _userBox;
+
+  Box<UserModel> get userBox {
+    if (_userBox == null) {
+      throw Exception("UserRepository not initialized");
+    }
+    return _userBox!;
+  }
+
+  Future<void> init() async {
+    await Hive.initFlutter();
+    Hive.registerAdapter(UserModelAdapter());
+    _userBox = await Hive.openBox<UserModel>(Constants.currentUser);
+  }
+
+  Future<void> saveUser(UserModel user) async {
+   await userBox.put(Constants.currentUser, user);
+  }
+
+   getUser() => userBox.get(Constants.currentUser);
+
+  Future<void> updateUser({
+    String? name,
+    String? email,
+    String? password,
+    String? countryName,
+  }) async {
+    final UserModel? user = getUser();
+    if (user != null) {
+      final updatedUser = user.copyWith(
+        name: name,
+        email: email,
+        password: password,
+        countryName: countryName,
+      );
+      await saveUser(updatedUser);
+    }
+  }
+
+  Future<void> delete() async {
+    await userBox.delete(Constants.currentUser);
+  }
+
+  Future<void> clearAll() async {
+    await userBox.clear();
+  }
+
+  String? login(String email, String password) {
+    final user = getUser();
+    if (user == null) {
+      return 'No Account Found Please Register First';
+    }
+    if (user.email != email || user.password != password) {
+      return 'Incorrect email or password';
+    }
+    return null;
+  }
+
+  Future<String?> signUp(String name, String email, String password) async {
+    final user = getUser();
+    if (user != null) {
+      return 'User Already Exists Please Login';
+    }
+    final newEmail = UserModel(name: name, email: email, password: password);
+
+    await saveUser(newEmail);
+    return null;
+  }
+}

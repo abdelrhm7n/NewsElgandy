@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/datasource/local_data/preferences_manger.dart';
+import 'package:newelgandy/core/datasource/local_data/user_repository.dart';
 import 'package:newelgandy/core/widgets/custom_svg_picture.dart';
 import 'package:newelgandy/features/auth/login_screen.dart';
 import 'package:newelgandy/features/profile/bottom_sheet/profile_info_bottom_sheet.dart';
@@ -60,7 +61,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     SizedBox(height: AppSizes.pw8),
                     Text(
-                      PreferencesManger().getString("user_name") ?? '',
+                      controller.userName ?? '',
                       style: TextStyle(
                         color: Colors.black,
                         fontSize: AppSizes.sp16,
@@ -109,6 +110,7 @@ class ProfileScreen extends StatelessWidget {
                       color: Color(0xffC53030),
                       withDivider: false,
                       () async {
+                        await UserRepository().clearAll();
                         await PreferencesManger().clear();
                         Navigator.pushReplacement(
                           context,

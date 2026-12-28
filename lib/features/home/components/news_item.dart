@@ -1,8 +1,7 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
-import 'package:newelgandy/core/widgets/custom_svg_picture.dart';
+import 'package:newelgandy/core/widgets/bookmark_buttom.dart';
 import 'package:newelgandy/features/home/models/news_article_model.dart';
 import 'package:newelgandy/features/news_details/news_details_screen.dart';
 
@@ -91,8 +90,9 @@ class NewsItem extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            CustomSvgPicture.withoutColor(
-                              path: 'assets/images/Icon.svg',
+                            BookmarkButton(
+                              article: model,
+                              size: 20,
                             ),
                           ],
                         ),

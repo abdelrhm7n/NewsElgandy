@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/enums/request_status_enum.dart';
+import 'package:newelgandy/core/widgets/bookmark_buttom.dart';
 import 'package:newelgandy/features/home/components/view_all_component.dart';
 import 'package:newelgandy/features/home/home_controller.dart';
 import 'package:newelgandy/features/news_details/news_details_screen.dart';
@@ -69,7 +70,7 @@ class TrendingNews extends StatelessWidget {
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) =>
-                                            NewsDetailsScreen(model:model),
+                                            NewsDetailsScreen(model: model),
                                       ),
                                     );
                                   },
@@ -104,6 +105,16 @@ class TrendingNews extends StatelessWidget {
                                                   ],
                                                 ),
                                               ),
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: AppSizes.ph8,
+                                            right: AppSizes.pw8,
+                                            child: BookmarkButton(
+                                              article: model,
+                                              size: 24,
+                                              activeColor: Colors.white,
+                                              inactiveColor: Colors.white70,
                                             ),
                                           ),
                                           Positioned(

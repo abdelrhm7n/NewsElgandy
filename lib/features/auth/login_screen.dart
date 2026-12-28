@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/datasource/local_data/preferences_manger.dart';
+import 'package:newelgandy/core/datasource/local_data/user_repository.dart';
 import 'package:newelgandy/core/widgets/custom_text_form_field.dart';
 import 'package:newelgandy/features/auth/register_screen.dart';
 import 'package:newelgandy/features/navigation/navigation_screen.dart';
@@ -25,19 +26,14 @@ class _LoginScreenState extends State<LoginScreen> {
       isLoading = true;
     });
     await Future.delayed(Duration(seconds: 3));
-    final saveEmail = PreferencesManger().getString('user_email');
-    final savePassword = PreferencesManger().getString('user_password');
-    if (saveEmail == null || savePassword == null) {
+    final String? error = UserRepository().login(
+      emailController.text,
+      passwordController.text,
+    );
+
+    if (error != null) {
       setState(() {
-        errorMassage = 'No Account Found Please Register First';
-        isLoading = false;
-      });
-      return;
-    }
-    if (saveEmail != emailController.text ||
-        savePassword != passwordController.text) {
-      setState(() {
-        errorMassage = 'Incorrect Email or Password';
+        errorMassage = error;
         isLoading = false;
       });
       return;
@@ -51,6 +47,10 @@ class _LoginScreenState extends State<LoginScreen> {
       context,
       MaterialPageRoute(builder: (context) => NavigationScreen()),
     );
+    setState(() {
+      errorMassage = null;
+      isLoading = false;
+    });
   }
 
   @override
@@ -130,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
                     },
                     child: isLoading
-                        ? CircularProgressIndicator(color: Colors.black)
+                        ? CircularProgressIndicator(color: Colors.white)
                         : Text('Sign In'),
                   ),
                 ),
