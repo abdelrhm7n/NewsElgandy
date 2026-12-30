@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/features/home/components/categories_list.dart';
 import 'package:newelgandy/features/home/components/news_item.dart';
-import 'package:newelgandy/features/home/home_controller.dart';
+import 'package:newelgandy/features/home/cubit/home_cubit.dart';
 import 'package:provider/provider.dart';
 
 class CategoriesScreen extends StatelessWidget {
@@ -12,8 +13,8 @@ class CategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Categories'), centerTitle: true),
-      body: Consumer<HomeController>(
-        builder: (context, controller, child) {
+      body: BlocBuilder<HomeCubit,HomeState>(
+        builder: (context, state) {
           return Column(
             children: [
               Padding(
@@ -32,10 +33,10 @@ class CategoriesScreen extends StatelessWidget {
                         SizedBox(width: AppSizes.w16),
                     itemBuilder: (context, index) {
                       bool isSelected =
-                          categories[index] == controller.selectedCategory;
+                          categories[index] == state.selectedCategory;
                       return GestureDetector(
                         onTap: () {
-                          controller.updateSelectedCategory(categories[index]);
+                          context.read<HomeCubit>().updateSelectedCategory(categories[index]);
                         },
                         child: IntrinsicWidth(
                           child: Column(
@@ -66,9 +67,9 @@ class CategoriesScreen extends StatelessWidget {
               ),
               Expanded(
                 child: ListView.builder(
-                  itemCount: controller.newsTopHeadlineList.length,
+                  itemCount: state.newsTopHeadlineList.length,
                   itemBuilder: (context, index) {
-                    final model = controller.newsTopHeadlineList[index];
+                    final model = state.newsTopHeadlineList[index];
                     return NewsItem(model: model);
                   },
                 ),

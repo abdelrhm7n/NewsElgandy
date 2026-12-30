@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/enums/request_status_enum.dart';
 import 'package:newelgandy/core/widgets/bookmark_buttom.dart';
 import 'package:newelgandy/features/home/components/view_all_component.dart';
-import 'package:newelgandy/features/home/home_controller.dart';
+import 'package:newelgandy/features/home/cubit/home_cubit.dart';
 import 'package:newelgandy/features/news_details/news_details_screen.dart';
-import 'package:provider/provider.dart';
 
 class TrendingNews extends StatelessWidget {
   const TrendingNews({super.key});
@@ -41,16 +41,16 @@ class TrendingNews extends StatelessWidget {
                   SizedBox(height: AppSizes.ph12),
                   SizedBox(
                     height: AppSizes.h140,
-                    child: Consumer<HomeController>(
-                      builder: (BuildContext context, HomeController controller, Widget? child) {
-                        switch (controller.everythingStatus) {
+                    child: BlocBuilder<HomeCubit, HomeState>(
+                      builder: (BuildContext context, state) {
+                        switch (state.everythingStatus) {
                           case RequestStatusEnum.loading:
                             return Center(child: CircularProgressIndicator());
 
                           case RequestStatusEnum.error:
                             return Center(
                               child: Text(
-                                controller.errorMassage!,
+                                state.errorMassage!,
                                 style: TextStyle(color: Colors.white),
                               ),
                             );
@@ -58,12 +58,10 @@ class TrendingNews extends StatelessWidget {
                           case RequestStatusEnum.loaded:
                             return ListView.separated(
                               padding: EdgeInsets.only(left: AppSizes.ph16),
-                              itemCount: controller.newsEverything
-                                  .take(6)
-                                  .length,
+                              itemCount: state.newsEverything.take(6).length,
                               scrollDirection: Axis.horizontal,
                               itemBuilder: (context, index) {
-                                final model = controller.newsEverything[index];
+                                final model = state.newsEverything[index];
                                 return GestureDetector(
                                   onTap: () {
                                     Navigator.push(

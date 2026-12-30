@@ -46,6 +46,8 @@ dependencies:
   image_picker:
   country_picker:
   hive_ce_flutter:
+  flutter_bloc:
+  equatable:
 
 dev_dependencies:
   flutter_test:

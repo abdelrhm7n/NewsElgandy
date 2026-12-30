@@ -7,26 +7,6 @@ import 'package:newelgandy/core/mixin/safe_notify_mixin.dart';
 import 'package:newelgandy/core/user_model.dart';
 
 class ProfileController extends ChangeNotifier with SafeNotifyMixin {
-  XFile? selectedImage;
-  String? userName;
-  String? countryName;
-  void pickImage(ImageSource source) async {
-    selectedImage = await ImagePicker().pickImage(source: source);
-    safeNotify();
-  }
-
-  getUserData() {
-    final UserModel? user=UserRepository().getUser();
-    userName=user?.name??'';
-    countryName=user?.countryName;
 
 
-    safeNotify();
-  }
-
-  saveCountry(Country country) async {
-    await PreferencesManger().setString('country_name', country.name);
-    countryName = country.name;
-    safeNotify();
-  }
 }

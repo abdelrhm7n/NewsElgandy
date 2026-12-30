@@ -1,8 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/features/home/categories_screen.dart';
 import 'package:newelgandy/features/home/components/view_all_component.dart';
-import 'package:newelgandy/features/home/home_controller.dart';
+import 'package:newelgandy/features/home/cubit/home_cubit.dart';
 import 'package:provider/provider.dart';
 
 class CategoriesList extends StatelessWidget {
@@ -11,8 +12,8 @@ class CategoriesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: Consumer<HomeController>(
-        builder: (context, controller, child) {
+      child: BlocBuilder<HomeCubit,HomeState>(
+        builder: (context, state) {
           return Column(
             children: [
               ViewAllComponent(
@@ -22,8 +23,8 @@ class CategoriesList extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) {
-                        return ChangeNotifierProvider.value(
-                          value: controller,
+                        return BlocProvider.value(
+                          value: context.read<HomeCubit>(),
                           child: CategoriesScreen(),
                         );
                       },
@@ -48,10 +49,11 @@ class CategoriesList extends StatelessWidget {
                         SizedBox(width: AppSizes.w8),
                     itemBuilder: (context, index) {
                       bool isSelected =
-                          categories[index] == controller.selectedCategory;
+                          categories[index] == state.selectedCategory;
                       return GestureDetector(
                         onTap: () {
-                          controller.updateSelectedCategory(categories[index]);
+
+                          context.read<HomeCubit>().updateSelectedCategory(categories[index]);
                         },
                         child: IntrinsicWidth(
                           child: Column(
