@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:newelgandy/core/constants/app_sizes.dart';
 import 'package:newelgandy/core/datasource/remote_data/api_service.dart';
 import 'package:newelgandy/core/repo/news_repository.dart';
 import 'package:newelgandy/features/news_details/news_details_screen.dart';
-import 'package:newelgandy/features/search/search_controller.dart';
-import 'package:provider/provider.dart';
+import 'package:newelgandy/features/search/cubit/search_cubit.dart';
 
 class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => SearchScreenController(NewsRepository(ApiService())),
+    return BlocProvider(
+      create: (context) => SearchCubit(NewsRepository(ApiService())),
 
       child: Scaffold(
         appBar: AppBar(title: Text('Search'), centerTitle: true),
         body: Padding(
           padding: EdgeInsets.all(AppSizes.pw8),
-          child: Consumer<SearchScreenController>(
-            builder: (context, SearchScreenController controller, child) {
+          child: BlocBuilder<SearchCubit,SearchState>(
+            builder: (context, state) {
               return Column(
                 children: [
                   TextField(
-                    controller: controller.searchController,
+                    controller: context.read<SearchCubit>().searchController,
                     onChanged: (value) {
-                      controller.getEverything();
+                      context.read<SearchCubit>().getEverything();
                     },
                     decoration: InputDecoration(
                       hintText: 'Search',
@@ -43,7 +43,7 @@ class SearchScreen extends StatelessWidget {
                     child: ListView.separated(
                       padding: EdgeInsets.zero,
                       itemBuilder: (context, index) {
-                        final model = controller.newsEverything[index];
+                        final model = state.newsEverything[index];
                         return ListTile(
                           onTap: () {
                             Navigator.push(
@@ -60,7 +60,7 @@ class SearchScreen extends StatelessWidget {
                       },
                       separatorBuilder: (context, index) =>
                           Divider(color: Color(0xffA0A0A0)),
-                      itemCount: controller.newsEverything.length,
+                      itemCount: state.newsEverything.length,
                     ),
                   ),
                 ],
